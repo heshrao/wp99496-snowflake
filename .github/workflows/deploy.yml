@@ -16,23 +16,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install and configure Snowflake CLI
-        uses: snowflakedb/snowflake-actions@v2.0.4
+      - uses: snowflakedb/snowflake-actions@v2.0.4
         with:
           use-oidc: true
           cli-version: "3.16"
 
-      - name: Diagnostics
+      - name: Test Connection
         env:
           SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
           SNOWFLAKE_USER: github_cicd_user
         run: |
-          snow --version
-          snow connection list
+          snow connection test -x
 
-      - name: Execute SQL File
+      - name: Execute Table
         env:
           SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
           SNOWFLAKE_USER: github_cicd_user
         run: |
-          snow sql -f sqlscripts/DB_DEV/EDW/tables/R__000_test_table.sql
+          snow sql --temporary-connection \
+            -f sqlscripts/DB_DEV/EDW/tables/R__000_test_table.sql
