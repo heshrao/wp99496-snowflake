@@ -12,9 +12,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate repository
-        run: |
-          echo "PR validation successful"
-      - name: Validate SQL Files
+      - name: Validate SQL files
         run: |
           find sqlscripts -name "*.sql"

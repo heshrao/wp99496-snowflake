@@ -12,7 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Verify file exists
+      - name: Display files to deploy
         run: |
+          echo "SQL files found:"
+          find sqlscripts -name "*.sql"
           ls -R sqlscripts
-          cat sqlscripts/DB_DEV/EDW/tables/R__000_test_table.sql
