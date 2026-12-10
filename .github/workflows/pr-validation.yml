@@ -12,6 +12,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate SQL files
+      - name: Validate Folder Structure
         run: |
-          find sqlscripts -name "*.sql"
+          allowed_dbs="DEV_DB"
+
+          allowed_types="tables views procedures functions tasks streams"
+
+          find sqlscripts -name "*.sql" | while read file
+          do
+            db=$(echo "$file" | cut -d'/' -f2)
+            schema=$(echo "$file" | cut -d'/' -f3)
+            object_type=$(echo "$file" | cut -d'/' -f4)
+
+            echo "Checking $file"
+
+            echo "$allowed_dbs" | grep -w "$db" >/dev/null || {
+              echo "Invalid database: $db"
+              exit 1
+            }
+
+            echo "$allowed_types" | grep -w "$object_type" >/dev/null || {
+              echo "Invalid object type: $object_type"
+              exit 1
+            }
+          done
+
+          echo "Validation Passed"
