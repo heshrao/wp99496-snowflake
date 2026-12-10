@@ -21,13 +21,6 @@ jobs:
           use-oidc: true
           cli-version: "3.16"
 
-      - name: Show Connections
+      - name: List SQL Files
         run: |
-          snow connection list
-
-      - name: Test Connection
-        env:
-          SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
-          SNOWFLAKE_USER: github_cicd_user
-        run: 
-          snow connection test -x
+          find . -name "*.sql"
