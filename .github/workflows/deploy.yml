@@ -16,8 +16,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          persist-credentials: false
 
       - name: Install Snowflake CLI
         uses: snowflakedb/snowflake-actions@v2.0.4
@@ -25,45 +23,18 @@ jobs:
           use-oidc: true
           cli-version: "3.16"
 
-      - name: Test Snowflake Connection
+      - name: Run SQL Scripts
         env:
           SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
           SNOWFLAKE_USER: github_cicd_user
-          SNOWFLAKE_ROLE: CICD_DEPLOY_ROLE
-          SNOWFLAKE_WAREHOUSE: CICD_WH
         run: |
-          snow --version
-          snow connection test -x
+          snow sql -q "USE ROLE CICD_DEPLOY_ROLE;"
+          snow sql -q "USE WAREHOUSE CICD_WH;"
+          snow sql -q "USE DATABASE DEV_DB;"
+          snow sql -q "USE SCHEMA EDW;"
 
-      - name: Session Diagnostics
-        env:
-          SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
-          SNOWFLAKE_USER: github_cicd_user
-          SNOWFLAKE_ROLE: CICD_DEPLOY_ROLE
-          SNOWFLAKE_WAREHOUSE: CICD_WH
-        run: |
-          snow sql -q "
-          SELECT CURRENT_USER(),
-                 CURRENT_ROLE(),
-                 CURRENT_WAREHOUSE();
-          " -x
-
-          snow sql -q "
-          SHOW GRANTS TO USER GITHUB_CICD_USER;
-          " -x
-
-          snow sql -q "
-          SHOW ROLES;
-          " -x
-
-      - name: Test Role Activation
-        env:
-          SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
-          SNOWFLAKE_USER: github_cicd_user
-          SNOWFLAKE_ROLE: CICD_DEPLOY_ROLE
-          SNOWFLAKE_WAREHOUSE: CICD_WH
-        run: |
-          snow sql -q "
-          USE ROLE CICD_DEPLOY_ROLE;
-          SELECT CURRENT_ROLE();
-          " -x
+          for file in sql/*.sql
+          do
+            echo "Executing $file"
+            snow sql -f "$file"
+          done
