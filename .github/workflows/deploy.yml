@@ -34,4 +34,4 @@ jobs:
           SNOWFLAKE_USER: github_cicd_user
         run: |
           snow sql --temporary-connection \
-            -f sqlscripts/DB_DEV/EDW/tables/R__000_test_table.sql
+            -f sqlscripts/DEV_DB/EDW/tables/R__000_test_table.sql
