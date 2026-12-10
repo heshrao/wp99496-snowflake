@@ -5,10 +5,6 @@ on:
     branches:
       - main
 
-permissions:
-  id-token: write
-  contents: read
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -16,22 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: snowflakedb/snowflake-actions@v2.0.4
-        with:
-          use-oidc: true
-          cli-version: "3.16"
-
-      - name: List SQL Files
+      - name: Verify file exists
         run: |
-          find sql -name "*.sql"
-
-      - name: Execute SQL Files
-        env:
-          SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
-          SNOWFLAKE_USER: github_cicd_user
-        run: |
-          for file in $(find sqlsctipts -name "*.sql" | sort)
-          do
-            echo "Executing $file"
-            snow sql -f "$file"
-          done
+          ls -R sqlscripts
+          cat sqlscripts/DB_DEV/EDW/tables/R__000_test_table.sql
