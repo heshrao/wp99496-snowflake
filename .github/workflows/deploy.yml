@@ -21,17 +21,25 @@ jobs:
           use-oidc: true
           cli-version: "3.16"
 
-      - name: Test Connection
+      - name: Deploy SQL Files
         env:
           SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
           SNOWFLAKE_USER: github_cicd_user
         run: |
-          snow connection test -x
 
-      - name: Execute Table
-        env:
-          SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
-          SNOWFLAKE_USER: github_cicd_user
-        run: |
-          snow sql --temporary-connection \
-            -f sqlscripts/DEV_DB/EDW/tables/R__000_test_table.sql
+          for file in $(find sqlscripts -name "*.sql" | sort)
+          do
+
+            db=$(echo "$file" | cut -d'/' -f2)
+            schema=$(echo "$file" | cut -d'/' -f3)
+
+            echo "Deploying $file"
+            echo "Database=$db Schema=$schema"
+
+            snow sql --temporary-connection \
+              -q "CREATE SCHEMA IF NOT EXISTS $db.$schema;"
+
+            snow sql --temporary-connection \
+              -f "$file"
+
+          done
