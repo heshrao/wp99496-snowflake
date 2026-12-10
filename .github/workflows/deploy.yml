@@ -29,6 +29,8 @@ jobs:
         env:
           SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
           SNOWFLAKE_USER: github_cicd_user
+          SNOWFLAKE_ROLE: CICD_DEPLOY_ROLE
+          SNOWFLAKE_WAREHOUSE: CICD_WH
         run: |
           snow --version
           snow connection test -x
