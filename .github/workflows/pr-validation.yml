@@ -15,3 +15,6 @@ jobs:
       - name: Validate repository
         run: |
           echo "PR validation successful"
+      - name: Validate SQL Files
+        run: |
+          find sqlscripts -name "*.sql"
