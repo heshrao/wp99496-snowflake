@@ -20,4 +20,4 @@ jobs:
 
       - name: Print SQL File
         run: |
-          cat sqlscripts/DB_DEV/EDW/tables/001_create_table.sql
+          cat "sqlscripts/DB_DEV/EDW/tables/001_create_table.sql"
