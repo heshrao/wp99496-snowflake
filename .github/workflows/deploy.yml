@@ -14,27 +14,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Install Snowflake CLI
-        uses: snowflakedb/snowflake-actions@v2.0.4
+      - uses: snowflakedb/snowflake-actions@v2.0.4
         with:
           use-oidc: true
           cli-version: "3.16"
 
-      - name: Run SQL Scripts
+      - name: Connection Test
         env:
           SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
           SNOWFLAKE_USER: github_cicd_user
         run: |
-          snow sql -q "USE ROLE CICD_DEPLOY_ROLE;"
-          snow sql -q "USE WAREHOUSE CICD_WH;"
-          snow sql -q "USE DATABASE DEV_DB;"
-          snow sql -q "USE SCHEMA EDW;"
-
-          for file in sql/*.sql
-          do
-            echo "Executing $file"
-            snow sql -f "$file"
-          done
+          snow connection test
