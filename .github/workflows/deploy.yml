@@ -16,32 +16,7 @@ jobs:
         run: |
           echo "SQL files found:"
           find sqlscripts -name "*.sql"
-          ls -R sqlscriptsname: Deploy to Snowflake
-
-on:
-  push:
-    branches:
-      - main
-
-permissions:
-  id-token: write
-  contents: read
-
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: snowflakedb/snowflake-actions@v2.0.4
-        with:
-          use-oidc: true
-          cli-version: "3.16"
-
-      - name: Verify Files
-        run: |
-          find sqlscripts -name "*.sql"
+          ls -R sqlscripts
 
       - name: Print SQL File
         run: |
