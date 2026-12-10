@@ -1,7 +1,9 @@
 name: Deploy to Snowflake
+
 on:
   push:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   id-token: write
@@ -10,22 +12,30 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           persist-credentials: false
 
-      - name: Install and configure Snowflake CLI
+      - name: Install Snowflake CLI
         uses: snowflakedb/snowflake-actions@v2.0.4
         with:
           use-oidc: true
           cli-version: "3.16"
 
-      - name: Verify connection and deploy
+      - name: Test Snowflake Connection
         env:
           SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
           SNOWFLAKE_USER: github_cicd_user
         run: |
+          snow --version
           snow connection test -x
-          snow dcm deploy --target PROD -x
+
+      - name: Run Test Query
+        env:
+          SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+          SNOWFLAKE_USER: github_cicd_user
+        run: |
+          snow sql -q "SELECT CURRENT_USER(), CURRENT_ROLE(), CURRENT_WAREHOUSE();" -x
