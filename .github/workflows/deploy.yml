@@ -23,4 +23,15 @@ jobs:
 
       - name: List SQL Files
         run: |
-          find . -name "*.sql"
+          find sql -name "*.sql"
+
+      - name: Execute SQL Files
+        env:
+          SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+          SNOWFLAKE_USER: github_cicd_user
+        run: |
+          for file in $(find sqlsctipts -name "*.sql" | sort)
+          do
+            echo "Executing $file"
+            snow sql -f "$file"
+          done
